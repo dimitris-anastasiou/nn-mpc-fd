@@ -68,6 +68,8 @@ class Controller:
         # Restart each candidate from the same observed state.
         for index, sequence in enumerate(sequences):
             predicted = state.copy()
+
+            # Accumulate the full stage cost before applying the terminal penalty.
             for torque in sequence:
                 predicted = self.step(predicted, torque, self.dt)
                 position, velocity = self.tip(predicted)

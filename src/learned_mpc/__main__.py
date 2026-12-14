@@ -33,10 +33,16 @@ if __name__ == '__main__':
 
     # Apply only the first selected action to the same reference plant each step.
     goal = np.array([0., float(args.links)])
+
+    # Use the same random sequence and initial state for both predictors.
     for label, transition in [('reference', arm.step), ('learned', model.step)]:
         controller = Controller(transition, arm.tip, dt, candidates=12, seed=args.seed)
         state = np.zeros(2 * args.links)
+
+        # Replan after every reference plant transition.
         for _ in range(10):
             state = arm.step(state, controller.action(state, goal), dt)
+
+        # Report distance and speed at the final observation.
         position, velocity = arm.tip(state)
         print(label, 'distance (m)', np.linalg.norm(position - goal), 'speed (m/s)', np.linalg.norm(velocity))

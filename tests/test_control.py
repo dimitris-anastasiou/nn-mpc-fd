@@ -49,6 +49,8 @@ def test_invalid_rollout() -> None:
     with pytest.raises(ValueError):
         Controller(None, None, 0)
     controller = Controller(lambda state, torque, dt: state, lambda point: (np.full(2, np.nan), point), 1.)
+
+    # Check odd dimensions, nonfinite inputs and invalid predictions.
     for state in (np.zeros(3), np.full(2, np.nan), np.zeros(2)):
         with pytest.raises(ValueError):
             controller.action(state, np.ones(2))

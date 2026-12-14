@@ -1,27 +1,78 @@
-# Neural Network-Based Forward Dynamics and Model Predictive Control for a n-Link Robotic Arm
+# Learned Forward Dynamics and Model Predictive Control
 
-## Objective
-This project involves the implementation of advanced control systems for a 3-link robotic arm, combining neural network techniques with Model Predictive Control (MPC). The project is divided into several key phases: learning forward dynamics using neural networks, developing an MPC controller, and evaluating MPC controller using the learned dynamics model.
+`learned_mpc` trains a neural forward model and compares it with analytical dynamics in a receding-horizon controller. The reference plant is the separately tested planar chain package.
 
-## Project Structure
-- **data/**: Contains data collection code.
-  - `data_collection.py`: Script for collecting data from the robotic arm.
-  - `data_collection_for_mpc.py`: Script for collecting data from the robotic arm.
-- **nn/**: Contains Python files for the neural network models.
-  - `nn_architecture_train.py`: Script for training the neural network architecture.
-  - `nn_predict.py`: Script for making predictions using the trained neural network.
-  - `nn_architecture_for_mpc.py`: Neural network architecture adapted for MPC.
-  - `nn_predict_for_mpc.py`: Script for making predictions using the MPC-adapted neural network.
-  - `nn_train_for_mpc.py`: Script for training the neural network for MPC.
-- **mpc/**: Contains Python files for the mpc controller.
-  - `mpc_controller.py`: Implementation of the Model Predictive Control (MPC) class.
- 
-## Setup Instructions
+- **Data collection** generates complete trajectories under three torque schedules.
+- **Learning** uses disjoint training, validation and evaluation trajectories.
+- **Control** scores bounded torque sequences using either learned or analytical transitions.
 
-1. Clone the repository
-  ```sh
-  git clone https://github.com/dimitris-anastasiou/nn-mpc-fd.git
-  ```
-2. Navigate to the project directory:
-  ```sh
-  cd nn-mpc-fd
+The package runs on a CPU without ROS, a graphical simulator or the original course infrastructure.
+
+| Document | Contents |
+|---|---|
+| [Architecture](docs/architecture.md) | Model assumptions, equations and algorithm |
+| [Standalone Usage](docs/standalone_usage.md) | Installation, API and input conventions |
+| [Standalone Testing](docs/testing.md) | Software tests and coverage |
+
+
+---
+
+
+
+## Table of Contents
+
+- [Installation & Setup](#installation--setup)
+  - [Dependencies](#dependencies)
+  - [Installation](#installation)
+- [Usage](#usage)
+- [Important Notes](#important-notes)
+
+
+---
+
+
+
+## Installation & Setup
+
+
+### Dependencies
+
+Use Python 3.10 or newer, Git and a shell with `venv` support. CI runs on Python 3.12. The Python installer fetches [planar dynamics](https://github.com/dimitris-anastasiou/dynamics-engine-2d-kinematic-chains/tree/136ebd9a188a4ab1944b034d71d456eff48585b3) at the revision pinned in `pyproject.toml`. No sibling checkout is required.
+
+
+### Installation
+
+In Bash on Linux, clone the repository and install it into a fresh environment.
+
+```bash
+git clone https://github.com/dimitris-anastasiou/nn-mpc-fd.git
+cd nn-mpc-fd
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install .
+```
+
+
+---
+
+
+
+## Usage
+
+From the repository root with the environment active, run the CPU example.
+
+```bash
+python -m learned_mpc
+```
+
+See [Standalone Usage](docs/standalone_usage.md) to use the package in your own software and [Architecture](docs/architecture.md) for the assumptions behind the output. [MIT license](LICENSE).
+
+
+---
+
+
+
+> ## IMPORTANT NOTES
+>
+> A short CPU smoke run checks model and controller interfaces. Assess multi-step drift and closed-loop performance separately before changing plants.

@@ -19,6 +19,8 @@ def test_transition() -> None:
     """
     # Remove all learned acceleration to recover a constant-rate trajectory.
     model = Dynamics(1, 0.1)
+
+    # Zero the learned coefficients for an exact constant-rate test.
     for parameter in model.parameters():
         torch.nn.init.zeros_(parameter)
     result = model.step(np.array([1., 2.]), np.zeros(1), 0.1)
@@ -86,6 +88,8 @@ def test_invalid_data() -> None:
     # Break one dataset invariant per call.
     states = np.zeros((3, 3, 2))
     actions = np.zeros((3, 2, 1))
+
+    # Verify each malformed trajectory is rejected before training.
     for invalid in (actions[0], actions[:2], actions + np.nan):
         with pytest.raises(ValueError):
             fit(states, invalid, 0.01)

@@ -152,6 +152,7 @@ def fit(
 
     # Complete every batch before comparing validation error.
     for _ in range(epochs):
+        # Backpropagate through one absolute-state prediction per example.
         for inputs, controls, labels in batches:
             optimizer.zero_grad()
             loss = nn.functional.mse_loss(model(inputs, controls), labels)
@@ -175,13 +176,19 @@ def fit(
         one_step = model(history[test, :-1], torque[test])
         current = history[test, 0]
         rollout = []
+
+        # Reuse predicted states without injecting ground truth.
         for control in torque[test].unbind(dim=1):
             current = model(current, control)
             rollout.append(current)
+
+        # Compare both prediction modes against the same target history.
         errors = {'step': one_step - history[test, 1:], 'rollout': torch.stack(rollout, dim=1) - history[test, 1:]}
 
     # Keep position and velocity errors in their own units.
     metrics = {}
+
+    # Compute each RMSE over trajectories, intervals and joints.
     for mode, residual in errors.items():
         metrics[mode + '_angle_rmse'] = residual[..., :size].square().mean().sqrt().item()
         metrics[mode + '_rate_rmse'] = residual[..., size:].square().mean().sqrt().item()
