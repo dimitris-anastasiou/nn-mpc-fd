@@ -1,6 +1,5 @@
 """Check absolute state updates and data validation."""
 
-
 import numpy as np
 import pytest
 import torch

@@ -57,7 +57,7 @@ print(adaptive_action(model.step, arm.tip, np.zeros(4), np.array([0., 2.]), np.z
 PY
 ```
 
-The API returns one torque per link. Use `arm.step` instead of `model.step` to plan with analytical dynamics. Both APIs consume radians followed by rad/s, torques in N m and an interval in seconds. `arm.tip` returns position in metres and velocity in m/s.
+For code using the earlier `MPC.compute_action`, pass flat arrays and explicit transition and endpoint functions to `adaptive_action`. The new `Controller.action` compares full sequences. Import `fit` from `learned_mpc.training` and `Dynamics` from `learned_mpc.model`. Both controllers return one torque per link. Use `arm.step` instead of `model.step` to plan with analytical dynamics. Both APIs consume radians followed by rad/s, torques in N m and an interval in seconds. `arm.tip` returns position in metres and velocity in m/s.
 
 
 ---

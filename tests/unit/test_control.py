@@ -14,7 +14,9 @@ def test_horizon() -> None:
     """
     Compare the selected first input against independently scored two-step sequences.
     """
-    # Use a scalar integrator with zero endpoint velocity for an analytical score.
+    # Fix the sample population before scoring the scalar integrator.
+    seed = 4
+
     def advance(state: np.ndarray, torque: np.ndarray, dt: float) -> np.ndarray:
         """
         Integrate a scalar input in place to expose aliasing.
@@ -32,13 +34,13 @@ def test_horizon() -> None:
         return state
 
     # Score the exact sampled population independently of the controller.
-    sequences = np.random.default_rng(4).uniform(-1, 1, (12, 2))
+    sequences = np.random.default_rng(seed).uniform(-1, 1, (12, 2))
     sequences[0] = 0
     error = np.cumsum(sequences, axis=1) - 1
     costs = error[:, 0]**2 + 5 * error[:, 1]**2 + 0.001 * (sequences**2).sum(axis=1)
 
     # Require a first action from the winning sequence without mutating the caller.
-    controller = Controller(advance, lambda point: (point, np.zeros(2)), 1., horizon=2, candidates=12, seed=4)
+    controller = Controller(advance, lambda point: (point, np.zeros(2)), 1., horizon=2, candidates=12, seed=seed)
     state = np.zeros(2)
     action = controller.action(state, np.array([1., 0.]))
     np.testing.assert_allclose(action, [sequences[costs.argmin(), 0]])
@@ -82,6 +84,8 @@ def test_adaptive_limits() -> None:
     Reject malformed rollouts and retain the first bounded action on a tie.
     """
     # Keep the state fixed and read position and velocity from its halves.
+    initial_state = np.zeros(4)
+
     def endpoint(state: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """
         Partition the point state.
@@ -96,7 +100,7 @@ def test_adaptive_limits() -> None:
         return state[:2], state[2:]
 
     # Check the torque bounds before using the result in a controller.
-    inputs = (lambda state, torque, dt: state, endpoint, np.zeros(4), np.zeros(2))
+    inputs = (lambda state, torque, dt: state, endpoint, initial_state, np.zeros(2))
     np.testing.assert_allclose(adaptive_action(*inputs, np.array([2., -2.]), 0.1), [1., -1.])
 
     # Reject invalid budgets, torque dimensions and nonfinite commands.
