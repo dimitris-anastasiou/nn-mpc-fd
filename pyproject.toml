@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "learned-mpc"
+version = "0.1.0"
+description = "Learned Forward Dynamics and Model Predictive Control"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "planar-dynamics @ git+https://github.com/dimitris-anastasiou/dynamics-engine-2d-kinematic-chains.git@30a72e1eb3d9890331eaa8e9885cf1a3ebca17d5",
+    "numpy>=1.24",
+    "torch>=2.6",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "coverage>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["unit: isolated behavior", "integration: software interfaces"]
+
+[tool.coverage.run]
+branch = true
+source = ["learned_mpc"]
