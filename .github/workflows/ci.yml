@@ -1,0 +1,21 @@
+name: Python
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install '.[test]' ruff==0.6.9
+      - run: ruff check --isolated --extend-select Q --config "lint.flake8-quotes.inline-quotes='single'" src tests
+      - run: coverage run -m pytest -v
+      - run: coverage report -m --fail-under=90
+      - run: python -m learned_mpc
