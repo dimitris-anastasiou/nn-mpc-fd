@@ -8,7 +8,7 @@ from planar_dynamics.chain import Chain
 
 from .controller import Controller
 from .data import collect
-from .model import fit
+from .training import fit
 
 
 if __name__ == '__main__':

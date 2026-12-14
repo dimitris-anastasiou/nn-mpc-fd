@@ -39,15 +39,20 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 From the same shell, run the complete suite, select a focused case or list tests without executing them.
 
 ```bash
-python -m pytest -v
+python -m pytest -v -ra --setup-show
 python -m pytest -k horizon
+python -m pytest -m unit
+python -m pytest -m integration
 python -m pytest --collect-only
 ```
 
+Inspect `--setup-show` for fixture setup and `-ra` for skips. An empty selection fails collection. Use `-m unit` for isolated cases and `-m integration` for software interfaces.
+
 | Test file | Checks |
 |---|---|
-| `test_model.py` | Complete minibatch passes, absolute prediction, checkpoint reload, input validation and CLI |
-| `test_control.py` | Independent sequence scoring, first control selection and invalid rollouts |
+| `unit/test_transition.py` | Absolute state updates and data validation |
+| `unit/test_control.py` | Sequence scoring, first action and invalid rollouts |
+| `integration/test_training.py` | Minibatches, checkpoint reload and CLI execution |
 
 
 ---
@@ -60,7 +65,7 @@ From the same directory, start with fresh counters. The source setting in `pypro
 
 ```bash
 coverage erase
-coverage run -m pytest -v
+coverage run -m pytest -v -ra --setup-show
 coverage report -m
 coverage html
 python -m webbrowser "file://$PWD/htmlcov/index.html"

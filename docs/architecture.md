@@ -41,6 +41,8 @@ The trainer reserves one fifth of runs, rounded down with a minimum of one, for 
 
 ## Receding horizon
 
+`adaptive.adaptive_action` retains the original single-rollout heuristic. It adjusts alternating joint torques by the x and y endpoint errors, with gain `max(0.005 / (1 + 0.5d + 0.5v), 0.001)`. The distance and speed weights are `2.07 tanh(d/2)` and `0.8 (1 + min(v, 1))`. It selects the lowest instantaneous cost along this rollout. The port copies input arrays and limits torques to ±1 N m.
+
 `controller.Controller` compares uniformly sampled torque sequences and a zero baseline from the same initial state. Each interval incurs $d^2+0.05v^2+0.001‖u‖^2$ for endpoint distance $d$, speed $v$ and torque $u$. The terminal penalty adds $4d^2+v^2$. Only the first action of the lowest-cost sequence is applied. The next call replans from feedback.
 
 The CLI uses the analytical plant for both closed-loop runs. Each predictor receives the same initial state, target and random stream. Random shooting is approximate and has no stability guarantee.
